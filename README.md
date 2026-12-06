@@ -58,3 +58,4 @@ lib/
 ## Documentation par phase
 
 - [Phase 2 — Authentification, Onboarding & Profil Utilisateur](docs/phase2_auth_onboarding_profile.md)
+- [Phase 4 — Gamification, Progression & Intégration Finale](docs/phase4_gamification_integration.md)

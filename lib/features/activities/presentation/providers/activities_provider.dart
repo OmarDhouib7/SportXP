@@ -7,6 +7,7 @@ import 'package:sport_xp/core/providers/core_providers.dart';
 import 'package:sport_xp/core/providers/repository_providers.dart';
 import 'package:sport_xp/core/providers/user_profile_provider.dart';
 import 'package:sport_xp/core/xp/xp_engine.dart';
+import 'package:sport_xp/features/progression/presentation/providers/progression_feedback_provider.dart';
 
 /// Contrôleur réactif de la liste des séances sportives de l'utilisateur.
 ///
@@ -61,14 +62,18 @@ class ActivitiesNotifier extends AsyncNotifier<List<ActivitySession>> {
 
   /// Crée une nouvelle séance, calcule ses XP et met à jour l'état local.
   Future<Result<ActivitySession>> addActivity(ActivitySession draft) async {
+    final previous = state.asData?.value ?? const <ActivitySession>[];
     final result = await ref.read(activityRepositoryProvider).logActivity(draft);
     if (result case Success<ActivitySession>(:final data)) {
-      final current = state.asData?.value ?? const <ActivitySession>[];
-      final updated = <ActivitySession>[data, ...current]
+      final updated = <ActivitySession>[data, ...previous]
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-      state = AsyncData<List<ActivitySession>>(
-        List<ActivitySession>.unmodifiable(updated),
-      );
+      final immutableUpdated = List<ActivitySession>.unmodifiable(updated);
+      state = AsyncData<List<ActivitySession>>(immutableUpdated);
+      ref.read(progressionFeedbackProvider.notifier).onActivityRecorded(
+            previousSessions: previous,
+            nextSessions: immutableUpdated,
+            recordedSession: data,
+          );
     }
     return result;
   }
@@ -77,18 +82,22 @@ class ActivitiesNotifier extends AsyncNotifier<List<ActivitySession>> {
   Future<Result<ActivitySession>> updateActivity(
     ActivitySession updatedDraft,
   ) async {
+    final previous = state.asData?.value ?? const <ActivitySession>[];
     final result = await ref
         .read(activityRepositoryProvider)
         .updateActivity(updatedDraft);
     if (result case Success<ActivitySession>(:final data)) {
-      final current = state.asData?.value ?? const <ActivitySession>[];
-      final next = current
+      final next = previous
           .map((item) => item.id == data.id ? data : item)
           .toList()
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-      state = AsyncData<List<ActivitySession>>(
-        List<ActivitySession>.unmodifiable(next),
-      );
+      final immutableNext = List<ActivitySession>.unmodifiable(next);
+      state = AsyncData<List<ActivitySession>>(immutableNext);
+      ref.read(progressionFeedbackProvider.notifier).onActivityRecorded(
+            previousSessions: previous,
+            nextSessions: immutableNext,
+            recordedSession: data,
+          );
     }
     return result;
   }
@@ -128,7 +137,10 @@ final activitiesProvider =
 /// Filtre actif par identifiant de sport dans l'historique (`null` = tous).
 class ActivitySportFilterNotifier extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() {
+    ref.watch(authStateProvider);
+    return null;
+  }
 
   void select(String? sportId) {
     state = sportId;

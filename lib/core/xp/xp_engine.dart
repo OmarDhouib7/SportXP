@@ -424,11 +424,26 @@ class XpEngine {
       bonus += rules.weeklyGoalBonusXp;
     }
 
-    if (sportConfig.isRecoveryFriendly) {
+    if (sportConfig.isRecoveryFriendly ||
+        session.effort == PerceivedEffort.recovery) {
       bonus = (bonus * sportConfig.consistencyMultiplier).round();
     }
 
     return bonus;
+  }
+
+  /// Indique si une séance relève de la récupération active, mobilité ou stretching.
+  bool isRecoverySession(ActivitySession session, SportDefinition sport) {
+    if (sport.xpConfig.isRecoveryFriendly ||
+        session.effort == PerceivedEffort.recovery) {
+      return true;
+    }
+    final type = session.sessionType?.toLowerCase() ?? '';
+    return type.contains('récup') ||
+        type.contains('repos') ||
+        type.contains('mobilit') ||
+        type.contains('stretch') ||
+        type.contains('étirement');
   }
 
   int _computeDiversityBonus({

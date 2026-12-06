@@ -27,10 +27,14 @@ class ActivityFormScreen extends ConsumerStatefulWidget {
     super.key,
     this.activityId,
     this.initialSportId,
+    this.initialSessionType,
+    this.initialEffort,
   });
 
   final String? activityId;
   final String? initialSportId;
+  final String? initialSessionType;
+  final PerceivedEffort? initialEffort;
 
   @override
   ConsumerState<ActivityFormScreen> createState() => _ActivityFormScreenState();
@@ -92,9 +96,15 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
           : registry.activeSports.first.id;
       _selectedSportId = widget.initialSportId ?? fallbackSport;
       _selectedDateTime = DateTime.now();
+      if (widget.initialEffort != null) {
+        _effort = widget.initialEffort!;
+      }
 
       final sportDef = registry.resolveOrFallback(_selectedSportId);
-      if (sportDef.sessionTypeOptions.isNotEmpty) {
+      if (widget.initialSessionType != null &&
+          sportDef.sessionTypeOptions.contains(widget.initialSessionType)) {
+        _selectedSessionType = widget.initialSessionType;
+      } else if (sportDef.sessionTypeOptions.isNotEmpty) {
         _selectedSessionType = sportDef.sessionTypeOptions.first;
       }
     }

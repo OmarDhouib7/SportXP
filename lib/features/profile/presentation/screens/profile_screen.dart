@@ -16,6 +16,7 @@ import 'package:sport_xp/core/widgets/app_scaffold.dart';
 import 'package:sport_xp/core/widgets/async_value_widget.dart';
 import 'package:sport_xp/core/widgets/sport_badge.dart';
 import 'package:sport_xp/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:sport_xp/features/progression/presentation/providers/progression_provider.dart';
 
 /// Écran Profil utilisateur affichant identité, sports favoris, objectifs,
 /// niveau sportif, apparence et déconnexion.
@@ -56,6 +57,9 @@ class ProfileScreen extends ConsumerWidget {
     final profileState = ref.watch(userProfileProvider);
     final currentMode = ref.watch(themeModeProvider);
     final sportRegistry = ref.watch(sportRegistryProvider);
+    final progression = ref.watch(userProgressionProvider).asData?.value;
+    final achievements = ref.watch(achievementsProvider).asData?.value;
+    final streak = ref.watch(streakStatusProvider).asData?.value;
     final theme = Theme.of(context);
     final sportTheme = context.sportTheme;
 
@@ -161,6 +165,40 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              if (progression != null) ...<Widget>[
+                AppCard(
+                  onTap: () => context.goNamed(AppRoutes.progressionName),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Progression & Succès',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              'Niveau ${progression.levelInfo.level} (${progression.levelInfo.title}) · '
+                              '${progression.totalXp} XP · '
+                              '${achievements?.where((a) => a.isUnlocked).length ?? 0}/'
+                              '${achievements?.length ?? 6} badges · '
+                              'Série ${streak?.currentDayStreak ?? 0} j',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: sportTheme.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

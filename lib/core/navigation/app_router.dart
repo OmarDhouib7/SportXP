@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sport_xp/core/error/app_failure.dart';
+import 'package:sport_xp/core/models/activity_session.dart';
 import 'package:sport_xp/core/navigation/app_routes.dart';
 import 'package:sport_xp/core/providers/auth_state_provider.dart';
 import 'package:sport_xp/core/providers/user_profile_provider.dart';
@@ -165,9 +166,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.addActivityPath,
         name: AppRoutes.addActivityName,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => ActivityFormScreen(
-          initialSportId: state.uri.queryParameters['sportId'],
-        ),
+        builder: (context, state) {
+          final rawEffort = state.uri.queryParameters['effort'];
+          PerceivedEffort? initialEffort;
+          if (rawEffort != null) {
+            for (final value in PerceivedEffort.values) {
+              if (value.name == rawEffort) {
+                initialEffort = value;
+                break;
+              }
+            }
+          }
+          return ActivityFormScreen(
+            initialSportId: state.uri.queryParameters['sportId'],
+            initialSessionType: state.uri.queryParameters['sessionType'],
+            initialEffort: initialEffort,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.activityDetailPath,

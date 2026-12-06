@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sport_xp/core/models/consistency_status.dart';
 import 'package:sport_xp/core/models/xp_progression.dart';
 import 'package:sport_xp/core/navigation/app_routes.dart';
 import 'package:sport_xp/core/providers/core_providers.dart';
@@ -17,7 +16,12 @@ import 'package:sport_xp/core/widgets/sport_badge.dart';
 import 'package:sport_xp/core/widgets/xp_progress_bar.dart';
 import 'package:sport_xp/core/xp/xp_progress_stats.dart';
 import 'package:sport_xp/features/activities/presentation/providers/activities_provider.dart';
+import 'package:sport_xp/features/progression/presentation/providers/progression_feedback_provider.dart';
 import 'package:sport_xp/features/progression/presentation/providers/progression_provider.dart';
+import 'package:sport_xp/features/progression/presentation/widgets/achievements_section.dart';
+import 'package:sport_xp/features/progression/presentation/widgets/progression_notification_banner.dart';
+import 'package:sport_xp/features/progression/presentation/widgets/recovery_guidance_card.dart';
+import 'package:sport_xp/features/progression/presentation/widgets/streak_calendar_card.dart';
 import 'package:sport_xp/features/progression/presentation/widgets/xp_timeline_chart.dart';
 
 /// Écran de suivi de progression : XP total, niveau, évolution dans le temps,
@@ -35,6 +39,9 @@ class ProgressionScreen extends ConsumerWidget {
     final statsAsync = ref.watch(personalProgressStatsProvider);
     final consistencyAsync = ref.watch(consistencyStatusProvider);
     final transactionsAsync = ref.watch(xpTransactionsProvider);
+    final achievementsAsync = ref.watch(achievementsProvider);
+    final streakAsync = ref.watch(streakStatusProvider);
+    final feedbackState = ref.watch(progressionFeedbackProvider);
 
     return AppScaffold(
       title: 'Progression XP',
@@ -55,12 +62,23 @@ class ProgressionScreen extends ConsumerWidget {
         data: (stats) {
           final progression = progressionAsync.asData?.value;
           final consistency = consistencyAsync.asData?.value;
+          final streak = streakAsync.asData?.value;
+          final achievements = achievementsAsync.asData?.value ?? const [];
           final transactions =
               transactionsAsync.asData?.value ?? const <XpTransaction>[];
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              if (feedbackState.latestBanner != null) ...<Widget>[
+                ProgressionNotificationBanner(
+                  notification: feedbackState.latestBanner!,
+                  onDismiss: () => ref
+                      .read(progressionFeedbackProvider.notifier)
+                      .dismissBanner(),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               if (progression != null)
                 AppCard(
                   child: Column(
@@ -155,31 +173,18 @@ class ProgressionScreen extends ConsumerWidget {
               ),
               if (consistency != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.lg),
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            'Régularité & Récupération',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          _BalancePill(state: consistency.balanceState),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        '${consistency.activeDaysThisWeek} / '
-                        '${consistency.weeklyGoalDays} jours actifs cette semaine · '
-                        '${consistency.restDaysThisWeek} jour(s) de repos · '
-                        '${consistency.healthyStreakWeeks} sem. régulières',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
+                RecoveryGuidanceCard(
+                  consistency: consistency,
+                  recoverySessionsCount: streak?.recoverySessionsCount ?? 0,
                 ),
+              ],
+              if (streak != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.lg),
+                StreakCalendarCard(streakStatus: streak),
+              ],
+              if (achievements.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpacing.lg),
+                AchievementsSection(achievements: achievements),
               ],
               const SizedBox(height: AppSpacing.lg),
               Text('XP par activité', style: theme.textTheme.titleMedium),
@@ -355,51 +360,6 @@ class _WeeklyDeltaBadge extends StatelessWidget {
     return Text(
       '$prefix$delta XP vs sem. préc.',
       style: theme.textTheme.labelMedium?.copyWith(color: color),
-    );
-  }
-}
-
-class _BalancePill extends StatelessWidget {
-  const _BalancePill({required this.state});
-
-  final RecoveryBalanceState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sportTheme = context.sportTheme;
-
-    final (String text, Color fg, Color bg) = switch (state) {
-      RecoveryBalanceState.balanced => (
-          'Équilibré',
-          sportTheme.recoveryAccent,
-          sportTheme.recoveryBackground,
-        ),
-      RecoveryBalanceState.buildingHabit => (
-          'En progression',
-          theme.colorScheme.primary,
-          theme.colorScheme.primary.withValues(alpha: 0.12),
-        ),
-      RecoveryBalanceState.restRecommended => (
-          'Repos conseillé',
-          sportTheme.streakAccent,
-          sportTheme.xpBackground,
-        ),
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      ),
-      child: Text(
-        text,
-        style: theme.textTheme.labelSmall?.copyWith(color: fg),
-      ),
     );
   }
 }

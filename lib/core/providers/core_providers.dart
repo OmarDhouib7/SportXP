@@ -11,6 +11,8 @@ import 'package:sport_xp/core/storage/activity_storage.dart';
 import 'package:sport_xp/core/storage/key_value_storage.dart';
 import 'package:sport_xp/core/storage/token_storage.dart';
 import 'package:sport_xp/core/storage/user_storage.dart';
+import 'package:sport_xp/core/xp/achievements.dart';
+import 'package:sport_xp/core/xp/streak_calculator.dart';
 import 'package:sport_xp/core/xp/xp_engine.dart';
 import 'package:sport_xp/core/xp/xp_rules_config.dart';
 
@@ -60,6 +62,16 @@ final xpRulesConfigProvider = Provider<XpRulesConfig>((ref) {
 /// Moteur de calcul XP centralisé et indépendant de l'interface.
 final xpEngineProvider = Provider<XpEngine>((ref) {
   return XpEngine(rules: ref.watch(xpRulesConfigProvider));
+});
+
+/// Évaluateur automatique des badges et récompenses SportXP.
+final achievementEngineProvider = Provider<AchievementEngine>((ref) {
+  return AchievementEngine(xpEngine: ref.watch(xpEngineProvider));
+});
+
+/// Calculateur des séries et du calendrier d'activité SportXP.
+final streakCalculatorProvider = Provider<StreakCalculator>((ref) {
+  return StreakCalculator(xpEngine: ref.watch(xpEngineProvider));
 });
 
 /// Instance Dio configurée avec intercepteurs d'authentification et de logs.
