@@ -16,6 +16,7 @@ class AppEnv {
     required this.enableNetworkLogs,
     required this.connectTimeout,
     required this.receiveTimeout,
+    this.useRemoteApi = false,
   });
 
   /// Construit la configuration à partir des variables `--dart-define`.
@@ -25,6 +26,7 @@ class AppEnv {
       defaultValue: 'development',
     );
     const rawApiUrl = String.fromEnvironment('SPORTXP_API_URL');
+    const rawUseRemote = bool.fromEnvironment('SPORTXP_USE_REMOTE_API');
 
     final environment = switch (rawEnv.toLowerCase()) {
       'prod' || 'production' => AppEnvironment.production,
@@ -44,6 +46,7 @@ class AppEnv {
       enableNetworkLogs: environment != AppEnvironment.production,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 20),
+      useRemoteApi: rawUseRemote || rawApiUrl.isNotEmpty,
     );
   }
 
@@ -61,6 +64,9 @@ class AppEnv {
 
   /// Délai maximal d'attente de réponse.
   final Duration receiveTimeout;
+
+  /// Utilise l'API REST distante si `true`, sinon les services locaux persistés.
+  final bool useRemoteApi;
 
   /// Indique si l'application tourne en mode développement.
   bool get isDevelopment => environment == AppEnvironment.development;

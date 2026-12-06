@@ -54,3 +54,7 @@ lib/
 1. Créer un `SportDefinition` (id, nom, catégorie, icône, couleur, liste de `SportMetricDefinition` et `SportXpConfig`).
 2. L'enregistrer dans `SportRegistry` (via `BuiltInSports` ou dynamiquement depuis l'API `/sports`).
 3. Aucune modification requise sur `ActivitySession`, les repositories ou les widgets génériques (`SportIconBadge`, `SportChip`).
+
+## Documentation par phase
+
+- [Phase 2 — Authentification, Onboarding & Profil Utilisateur](docs/phase2_auth_onboarding_profile.md)

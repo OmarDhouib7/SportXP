@@ -3,43 +3,137 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sport_xp/app/app.dart';
 import 'package:sport_xp/core/error/app_failure.dart';
+import 'package:sport_xp/core/models/auth_session.dart';
+import 'package:sport_xp/core/models/user_profile.dart';
 import 'package:sport_xp/core/providers/core_providers.dart';
+import 'package:sport_xp/core/providers/repository_providers.dart';
+import 'package:sport_xp/core/services/local_auth_service.dart';
+import 'package:sport_xp/core/services/local_user_service.dart';
 import 'package:sport_xp/core/storage/key_value_storage.dart';
+import 'package:sport_xp/core/storage/token_storage.dart';
+import 'package:sport_xp/core/storage/user_storage.dart';
 import 'package:sport_xp/core/theme/app_theme.dart';
 import 'package:sport_xp/core/widgets/async_value_widget.dart';
 
 void main() {
-  testWidgets('SportXpApp renders shell navigation and switches tabs', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          keyValueStorageProvider.overrideWithValue(InMemoryKeyValueStorage()),
-        ],
-        child: const SportXpApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Unauthenticated app transitions from Splash to Welcome and supports auth navigation',
+    (tester) async {
+      final storage = InMemoryKeyValueStorage();
 
-    expect(find.text('Fondation prête'), findsOneWidget);
-    expect(find.text('Course à pied'), findsOneWidget);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            keyValueStorageProvider.overrideWithValue(storage),
+          ],
+          child: const SportXpApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Séances'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Disciplines prêtes pour la saisie de séances'),
-      findsOneWidget,
-    );
+      expect(find.text('Bienvenue sur SportXP'), findsOneWidget);
+      expect(find.text('Créer un compte'), findsOneWidget);
 
-    await tester.tap(find.text('XP'));
-    await tester.pumpAndSettle();
-    expect(find.text('Module Progression prêt'), findsOneWidget);
+      final loginButton = find.text('J’ai déjà un compte · Se connecter');
+      await tester.ensureVisible(loginButton);
+      await tester.pumpAndSettle();
+      await tester.tap(loginButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Bon retour sur SportXP'), findsOneWidget);
 
-    await tester.tap(find.text('Profil'));
-    await tester.pumpAndSettle();
-    expect(find.text('Apparence'), findsOneWidget);
-  });
+      await tester.tap(find.text('Mot de passe oublié ?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Réinitialiser votre mot de passe'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Persisted authenticated session restores Dashboard, navigates tabs, and signs out',
+    (tester) async {
+      final storage = InMemoryKeyValueStorage();
+      final tokenStorage = KeyValueTokenStorage(storage);
+      final userStorage = KeyValueUserStorage(storage);
+
+      await tokenStorage.saveTokens(
+        AuthTokens(
+          accessToken: 'test_access',
+          refreshToken: 'test_refresh',
+          expiresAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+        ),
+      );
+      await userStorage.saveActiveUserId('usr-1');
+      await userStorage.saveActiveProfile(
+        UserProfile(
+          id: 'usr-1',
+          firstName: 'Alex',
+          lastName: 'Martin',
+          displayName: 'Alex Martin',
+          email: 'alex@sportxp.app',
+          preferredSportIds: const <String>['running', 'mobility'],
+          goals: const <SportGoalType>[SportGoalType.regularity],
+          sportLevel: SportLevel.intermediate,
+          onboardingCompleted: true,
+          createdAt: DateTime.utc(2026, 12, 6),
+        ),
+      );
+
+      final localAuth = LocalAuthService(
+        storage,
+        userStorage,
+        simulatedDelay: Duration.zero,
+      );
+      final localUser = LocalUserService(
+        userStorage,
+        localAuthService: localAuth,
+        simulatedDelay: Duration.zero,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            keyValueStorageProvider.overrideWithValue(storage),
+            localAuthServiceProvider.overrideWithValue(localAuth),
+            authServiceProvider.overrideWithValue(localAuth),
+            userServiceProvider.overrideWithValue(localUser),
+          ],
+          child: const SportXpApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bonjour, Alex'), findsOneWidget);
+      expect(find.text('Course à pied'), findsOneWidget);
+
+      await tester.tap(find.text('Séances'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Disciplines prêtes pour la saisie de séances'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('XP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Module Progression prêt'), findsOneWidget);
+
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alex Martin'), findsOneWidget);
+      expect(find.text('alex@sportxp.app'), findsOneWidget);
+      expect(find.text('Apparence'), findsOneWidget);
+
+      // Sign out flow with confirmation dialog.
+      final signOutButton = find.text('Se déconnecter');
+      await tester.ensureVisible(signOutButton);
+      await tester.pumpAndSettle();
+      await tester.tap(signOutButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Se déconnecter ?'), findsOneWidget);
+
+      await tester.tap(find.text('Se déconnecter').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Bienvenue sur SportXP'), findsOneWidget);
+    },
+  );
 
   testWidgets('AsyncValueWidget renders loading, error retry, empty, and data', (
     tester,

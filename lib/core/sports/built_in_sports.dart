@@ -121,11 +121,32 @@ abstract final class BuiltInSports {
     ),
   );
 
+  static const SportDefinition other = SportDefinition(
+    id: 'other',
+    name: 'Autres sports',
+    category: SportCategory.outdoor,
+    icon: Icons.sports_rounded,
+    accentColor: AppColors.streakAmber,
+    metrics: <SportMetricDefinition>[
+      SportMetricDefinition(
+        id: 'duration_minutes',
+        label: 'Durée active',
+        unit: SportMetricUnit.minutes,
+        isPrimary: true,
+      ),
+    ],
+    xpConfig: SportXpConfig(
+      baseXpPerMinute: 1.9,
+      dailyHealthyCapXp: 180,
+    ),
+  );
+
   static const List<SportDefinition> all = <SportDefinition>[
     running,
     cycling,
     strength,
     swimming,
     mobility,
+    other,
   ];
 }

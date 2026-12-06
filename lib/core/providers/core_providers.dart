@@ -9,6 +9,7 @@ import 'package:sport_xp/core/network/interceptors/logging_interceptor.dart';
 import 'package:sport_xp/core/sports/sport_registry.dart';
 import 'package:sport_xp/core/storage/key_value_storage.dart';
 import 'package:sport_xp/core/storage/token_storage.dart';
+import 'package:sport_xp/core/storage/user_storage.dart';
 
 /// Configuration d'environnement active.
 final appEnvProvider = Provider<AppEnv>((ref) {
@@ -31,6 +32,11 @@ final keyValueStorageProvider = Provider<KeyValueStorage>((ref) {
 /// Stockage des jetons d'authentification.
 final tokenStorageProvider = Provider<TokenStorage>((ref) {
   return KeyValueTokenStorage(ref.watch(keyValueStorageProvider));
+});
+
+/// Stockage du profil et de la session utilisateur locale.
+final userStorageProvider = Provider<UserStorage>((ref) {
+  return KeyValueUserStorage(ref.watch(keyValueStorageProvider));
 });
 
 /// Registre extensible des disciplines sportives.

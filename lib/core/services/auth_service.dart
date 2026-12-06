@@ -12,9 +12,14 @@ abstract interface class AuthService {
   });
 
   Future<Result<AuthSession>> register({
-    required String displayName,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
+  });
+
+  Future<Result<void>> requestPasswordReset({
+    required String email,
   });
 
   Future<Result<AuthTokens>> refreshTokens(String refreshToken);
@@ -46,19 +51,35 @@ class RemoteAuthService implements AuthService {
 
   @override
   Future<Result<AuthSession>> register({
-    required String displayName,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
   }) {
+    final displayName = '$firstName $lastName'.trim();
     return _apiClient.post<AuthSession>(
       ApiEndpoints.register,
       requiresAuth: false,
       data: <String, dynamic>{
+        'firstName': firstName,
+        'lastName': lastName,
         'displayName': displayName,
         'email': email,
         'password': password,
       },
       decoder: (data) => AuthSession.fromJson(JsonHelpers.asMap(data)),
+    );
+  }
+
+  @override
+  Future<Result<void>> requestPasswordReset({
+    required String email,
+  }) {
+    return _apiClient.post<void>(
+      ApiEndpoints.forgotPassword,
+      requiresAuth: false,
+      data: <String, dynamic>{'email': email},
+      decoder: (_) {},
     );
   }
 

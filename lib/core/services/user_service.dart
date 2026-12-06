@@ -7,10 +7,24 @@ import 'package:sport_xp/core/network/json_helpers.dart';
 /// Contrat du service distant gérant le profil et les préférences utilisateur.
 abstract interface class UserService {
   Future<Result<UserProfile>> fetchCurrentUser();
+
   Future<Result<UserProfile>> updateProfile({
+    String? firstName,
+    String? lastName,
     String? displayName,
+    String? email,
+    String? avatarUrl,
+    bool clearAvatarUrl = false,
     List<String>? preferredSportIds,
+    List<String>? customSports,
+    List<SportGoalType>? goals,
+    String? personalGoalNote,
+    bool clearPersonalGoalNote = false,
+    SportLevel? sportLevel,
+    bool? onboardingCompleted,
+    UserPreferences? preferences,
   });
+
   Future<Result<UserPreferences>> updatePreferences(
     UserPreferences preferences,
   );
@@ -32,15 +46,42 @@ class RemoteUserService implements UserService {
 
   @override
   Future<Result<UserProfile>> updateProfile({
+    String? firstName,
+    String? lastName,
     String? displayName,
+    String? email,
+    String? avatarUrl,
+    bool clearAvatarUrl = false,
     List<String>? preferredSportIds,
+    List<String>? customSports,
+    List<SportGoalType>? goals,
+    String? personalGoalNote,
+    bool clearPersonalGoalNote = false,
+    SportLevel? sportLevel,
+    bool? onboardingCompleted,
+    UserPreferences? preferences,
   }) {
+    final payload = <String, dynamic>{
+      'firstName': ?firstName,
+      'lastName': ?lastName,
+      'displayName': ?displayName,
+      'email': ?email,
+      if (clearAvatarUrl) 'avatarUrl': null else 'avatarUrl': ?avatarUrl,
+      'preferredSportIds': ?preferredSportIds,
+      'customSports': ?customSports,
+      if (goals != null) 'goals': goals.map((g) => g.name).toList(),
+      if (clearPersonalGoalNote)
+        'personalGoalNote': null
+      else
+        'personalGoalNote': ?personalGoalNote,
+      if (sportLevel != null) 'sportLevel': sportLevel.name,
+      'onboardingCompleted': ?onboardingCompleted,
+      if (preferences != null) 'preferences': preferences.toJson(),
+    };
+
     return _apiClient.patch<UserProfile>(
       ApiEndpoints.currentUser,
-      data: <String, dynamic>{
-        'displayName': ?displayName,
-        'preferredSportIds': ?preferredSportIds,
-      },
+      data: payload,
       decoder: (data) => UserProfile.fromJson(JsonHelpers.asMap(data)),
     );
   }

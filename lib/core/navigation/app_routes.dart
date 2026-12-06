@@ -1,8 +1,24 @@
 /// Chemins et noms centralisés des routes de l'application SportXP.
 abstract final class AppRoutes {
   // Routes publiques / authentification
+  static const String splashPath = '/splash';
+  static const String splashName = 'splash';
+
   static const String welcomePath = '/welcome';
   static const String welcomeName = 'welcome';
+
+  static const String loginPath = '/login';
+  static const String loginName = 'login';
+
+  static const String registerPath = '/register';
+  static const String registerName = 'register';
+
+  static const String forgotPasswordPath = '/forgot-password';
+  static const String forgotPasswordName = 'forgot-password';
+
+  // Onboarding
+  static const String onboardingPath = '/onboarding';
+  static const String onboardingName = 'onboarding';
 
   // Branches principales (Shell)
   static const String dashboardPath = '/';
@@ -16,4 +32,8 @@ abstract final class AppRoutes {
 
   static const String profilePath = '/profile';
   static const String profileName = 'profile';
+
+  static const String editProfileSubPath = 'edit';
+  static const String editProfilePath = '/profile/edit';
+  static const String editProfileName = 'edit_profile';
 }

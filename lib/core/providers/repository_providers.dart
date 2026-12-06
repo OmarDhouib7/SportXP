@@ -7,18 +7,38 @@ import 'package:sport_xp/core/repositories/sport_repository.dart';
 import 'package:sport_xp/core/repositories/user_repository.dart';
 import 'package:sport_xp/core/services/activity_service.dart';
 import 'package:sport_xp/core/services/auth_service.dart';
+import 'package:sport_xp/core/services/local_auth_service.dart';
+import 'package:sport_xp/core/services/local_user_service.dart';
 import 'package:sport_xp/core/services/progression_service.dart';
 import 'package:sport_xp/core/services/sport_catalog_service.dart';
 import 'package:sport_xp/core/services/user_service.dart';
 
 // Services
 
+final localAuthServiceProvider = Provider<LocalAuthService>((ref) {
+  return LocalAuthService(
+    ref.watch(keyValueStorageProvider),
+    ref.watch(userStorageProvider),
+  );
+});
+
 final authServiceProvider = Provider<AuthService>((ref) {
-  return RemoteAuthService(ref.watch(apiClientProvider));
+  final env = ref.watch(appEnvProvider);
+  if (env.useRemoteApi) {
+    return RemoteAuthService(ref.watch(apiClientProvider));
+  }
+  return ref.watch(localAuthServiceProvider);
 });
 
 final userServiceProvider = Provider<UserService>((ref) {
-  return RemoteUserService(ref.watch(apiClientProvider));
+  final env = ref.watch(appEnvProvider);
+  if (env.useRemoteApi) {
+    return RemoteUserService(ref.watch(apiClientProvider));
+  }
+  return LocalUserService(
+    ref.watch(userStorageProvider),
+    localAuthService: ref.watch(localAuthServiceProvider),
+  );
 });
 
 final activityServiceProvider = Provider<ActivityService>((ref) {
@@ -39,11 +59,15 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl(
     ref.watch(authServiceProvider),
     ref.watch(tokenStorageProvider),
+    ref.watch(userStorageProvider),
   );
 });
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return UserRepositoryImpl(ref.watch(userServiceProvider));
+  return UserRepositoryImpl(
+    ref.watch(userServiceProvider),
+    ref.watch(userStorageProvider),
+  );
 });
 
 final activityRepositoryProvider = Provider<ActivityRepository>((ref) {
