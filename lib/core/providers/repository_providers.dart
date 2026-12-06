@@ -7,7 +7,9 @@ import 'package:sport_xp/core/repositories/sport_repository.dart';
 import 'package:sport_xp/core/repositories/user_repository.dart';
 import 'package:sport_xp/core/services/activity_service.dart';
 import 'package:sport_xp/core/services/auth_service.dart';
+import 'package:sport_xp/core/services/local_activity_service.dart';
 import 'package:sport_xp/core/services/local_auth_service.dart';
+import 'package:sport_xp/core/services/local_progression_service.dart';
 import 'package:sport_xp/core/services/local_user_service.dart';
 import 'package:sport_xp/core/services/progression_service.dart';
 import 'package:sport_xp/core/services/sport_catalog_service.dart';
@@ -42,11 +44,28 @@ final userServiceProvider = Provider<UserService>((ref) {
 });
 
 final activityServiceProvider = Provider<ActivityService>((ref) {
-  return RemoteActivityService(ref.watch(apiClientProvider));
+  final env = ref.watch(appEnvProvider);
+  if (env.useRemoteApi) {
+    return RemoteActivityService(ref.watch(apiClientProvider));
+  }
+  return LocalActivityService(
+    ref.watch(activityStorageProvider),
+    ref.watch(userStorageProvider),
+    ref.watch(sportRegistryProvider),
+    ref.watch(xpEngineProvider),
+  );
 });
 
 final progressionServiceProvider = Provider<ProgressionService>((ref) {
-  return RemoteProgressionService(ref.watch(apiClientProvider));
+  final env = ref.watch(appEnvProvider);
+  if (env.useRemoteApi) {
+    return RemoteProgressionService(ref.watch(apiClientProvider));
+  }
+  return LocalProgressionService(
+    ref.watch(activityStorageProvider),
+    ref.watch(userStorageProvider),
+    ref.watch(xpEngineProvider),
+  );
 });
 
 final sportCatalogServiceProvider = Provider<SportCatalogService>((ref) {

@@ -15,6 +15,8 @@ abstract interface class ActivityRepository {
 
   Future<Result<ActivitySession>> logActivity(ActivitySession session);
 
+  Future<Result<ActivitySession>> updateActivity(ActivitySession session);
+
   Future<Result<void>> deleteActivity(String id);
 }
 
@@ -45,6 +47,11 @@ class ActivityRepositoryImpl implements ActivityRepository {
   @override
   Future<Result<ActivitySession>> logActivity(ActivitySession session) {
     return _activityService.createActivity(session);
+  }
+
+  @override
+  Future<Result<ActivitySession>> updateActivity(ActivitySession session) {
+    return _activityService.updateActivity(session);
   }
 
   @override

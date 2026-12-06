@@ -9,6 +9,8 @@ import 'package:sport_xp/core/widgets/app_error_view.dart';
 import 'package:sport_xp/core/widgets/app_scaffold.dart';
 import 'package:sport_xp/core/widgets/main_shell_scaffold.dart';
 import 'package:sport_xp/features/activities/presentation/screens/activities_screen.dart';
+import 'package:sport_xp/features/activities/presentation/screens/activity_detail_screen.dart';
+import 'package:sport_xp/features/activities/presentation/screens/activity_form_screen.dart';
 import 'package:sport_xp/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:sport_xp/features/auth/presentation/screens/login_screen.dart';
 import 'package:sport_xp/features/auth/presentation/screens/register_screen.dart';
@@ -158,6 +160,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.editProfileName,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addActivityPath,
+        name: AppRoutes.addActivityName,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ActivityFormScreen(
+          initialSportId: state.uri.queryParameters['sportId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.activityDetailPath,
+        name: AppRoutes.activityDetailName,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ActivityDetailScreen(
+          activityId: state.pathParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editActivityPath,
+        name: AppRoutes.editActivityName,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ActivityFormScreen(
+          activityId: state.pathParameters['id'],
+        ),
       ),
     ],
     errorBuilder: (context, state) => AppScaffold(

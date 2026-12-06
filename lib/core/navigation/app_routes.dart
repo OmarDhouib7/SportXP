@@ -27,6 +27,15 @@ abstract final class AppRoutes {
   static const String activitiesPath = '/activities';
   static const String activitiesName = 'activities';
 
+  static const String addActivityPath = '/activities/add';
+  static const String addActivityName = 'add_activity';
+
+  static const String activityDetailPath = '/activities/:id';
+  static const String activityDetailName = 'activity_detail';
+
+  static const String editActivityPath = '/activities/:id/edit';
+  static const String editActivityName = 'edit_activity';
+
   static const String progressionPath = '/progression';
   static const String progressionName = 'progression';
 

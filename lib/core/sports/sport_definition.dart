@@ -28,13 +28,14 @@ enum SportMetricUnit {
 /// Description déclarative d'une métrique mesurable pour un sport donné.
 ///
 /// Exemple : `distance_km` en kilomètres pour la course à pied ou le cyclisme,
-/// ou `volume_kg` en kilogrammes pour la musculation.
+/// ou `sets` / `repetitions` pour la musculation.
 class SportMetricDefinition extends Equatable {
   const SportMetricDefinition({
     required this.id,
     required this.label,
     required this.unit,
     this.isPrimary = false,
+    this.allowsDecimal = true,
     this.minValue = 0,
     this.maxValue,
   });
@@ -49,6 +50,7 @@ class SportMetricDefinition extends Equatable {
         orElse: () => SportMetricUnit.points,
       ),
       isPrimary: json['isPrimary'] as bool? ?? false,
+      allowsDecimal: json['allowsDecimal'] as bool? ?? true,
       minValue: (json['minValue'] as num?)?.toDouble() ?? 0,
       maxValue: (json['maxValue'] as num?)?.toDouble(),
     );
@@ -58,6 +60,7 @@ class SportMetricDefinition extends Equatable {
   final String label;
   final SportMetricUnit unit;
   final bool isPrimary;
+  final bool allowsDecimal;
   final double minValue;
   final double? maxValue;
 
@@ -80,6 +83,7 @@ class SportMetricDefinition extends Equatable {
       'label': label,
       'unit': unit.name,
       'isPrimary': isPrimary,
+      'allowsDecimal': allowsDecimal,
       'minValue': minValue,
       'maxValue': maxValue,
     };
@@ -91,6 +95,7 @@ class SportMetricDefinition extends Equatable {
         label,
         unit,
         isPrimary,
+        allowsDecimal,
         minValue,
         maxValue,
       ];
@@ -105,6 +110,7 @@ class SportXpConfig extends Equatable {
     required this.baseXpPerMinute,
     required this.dailyHealthyCapXp,
     this.consistencyMultiplier = 1.15,
+    this.isRecoveryFriendly = false,
   });
 
   factory SportXpConfig.fromJson(Map<String, dynamic> json) {
@@ -114,6 +120,7 @@ class SportXpConfig extends Equatable {
           (json['dailyHealthyCapXp'] as num?)?.toInt() ?? 180,
       consistencyMultiplier:
           (json['consistencyMultiplier'] as num?)?.toDouble() ?? 1.15,
+      isRecoveryFriendly: json['isRecoveryFriendly'] as bool? ?? false,
     );
   }
 
@@ -121,11 +128,15 @@ class SportXpConfig extends Equatable {
   final int dailyHealthyCapXp;
   final double consistencyMultiplier;
 
+  /// Indique si le sport contribue naturellement à la récupération active (ex: Yoga).
+  final bool isRecoveryFriendly;
+
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'baseXpPerMinute': baseXpPerMinute,
       'dailyHealthyCapXp': dailyHealthyCapXp,
       'consistencyMultiplier': consistencyMultiplier,
+      'isRecoveryFriendly': isRecoveryFriendly,
     };
   }
 
@@ -134,6 +145,7 @@ class SportXpConfig extends Equatable {
         baseXpPerMinute,
         dailyHealthyCapXp,
         consistencyMultiplier,
+        isRecoveryFriendly,
       ];
 }
 
@@ -151,12 +163,17 @@ class SportDefinition extends Equatable {
     required this.accentColor,
     required this.metrics,
     required this.xpConfig,
+    this.sessionTypeOptions = const <String>[],
+    this.supportsStructuredExercises = false,
+    this.allowsCustomSportName = false,
     this.isActive = true,
   });
 
   factory SportDefinition.fromJson(Map<String, dynamic> json) {
     final rawCategory = json['category'] as String? ?? 'endurance';
     final rawMetrics = json['metrics'] as List<dynamic>? ?? const [];
+    final rawSessionTypes =
+        json['sessionTypeOptions'] as List<dynamic>? ?? const [];
 
     return SportDefinition(
       id: json['id'] as String? ?? '',
@@ -174,6 +191,11 @@ class SportDefinition extends Equatable {
       xpConfig: json['xpConfig'] is Map<String, dynamic>
           ? SportXpConfig.fromJson(json['xpConfig'] as Map<String, dynamic>)
           : const SportXpConfig(baseXpPerMinute: 2.0, dailyHealthyCapXp: 180),
+      sessionTypeOptions:
+          rawSessionTypes.map((e) => e.toString()).toList(growable: false),
+      supportsStructuredExercises:
+          json['supportsStructuredExercises'] as bool? ?? false,
+      allowsCustomSportName: json['allowsCustomSportName'] as bool? ?? false,
       isActive: json['isActive'] as bool? ?? true,
     );
   }
@@ -185,6 +207,16 @@ class SportDefinition extends Equatable {
   final Color accentColor;
   final List<SportMetricDefinition> metrics;
   final SportXpConfig xpConfig;
+
+  /// Types de séance prédéfinis (ex: Vinyasa, Hatha, Mobilité pour le Yoga).
+  final List<String> sessionTypeOptions;
+
+  /// Active la saisie structurée par exercices (nom, séries, répétitions, charge).
+  final bool supportsStructuredExercises;
+
+  /// Autorise la saisie d'un nom de sport personnalisé (ex: activités "Autres").
+  final bool allowsCustomSportName;
+
   final bool isActive;
 
   /// Retourne la métrique principale du sport, ou la première disponible.
@@ -218,6 +250,9 @@ class SportDefinition extends Equatable {
         accentColor,
         metrics,
         xpConfig,
+        sessionTypeOptions,
+        supportsStructuredExercises,
+        allowsCustomSportName,
         isActive,
       ];
 }

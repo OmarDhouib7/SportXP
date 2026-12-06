@@ -7,9 +7,12 @@ import 'package:sport_xp/core/network/api_endpoints.dart';
 import 'package:sport_xp/core/network/interceptors/auth_interceptor.dart';
 import 'package:sport_xp/core/network/interceptors/logging_interceptor.dart';
 import 'package:sport_xp/core/sports/sport_registry.dart';
+import 'package:sport_xp/core/storage/activity_storage.dart';
 import 'package:sport_xp/core/storage/key_value_storage.dart';
 import 'package:sport_xp/core/storage/token_storage.dart';
 import 'package:sport_xp/core/storage/user_storage.dart';
+import 'package:sport_xp/core/xp/xp_engine.dart';
+import 'package:sport_xp/core/xp/xp_rules_config.dart';
 
 /// Configuration d'environnement active.
 final appEnvProvider = Provider<AppEnv>((ref) {
@@ -39,9 +42,24 @@ final userStorageProvider = Provider<UserStorage>((ref) {
   return KeyValueUserStorage(ref.watch(keyValueStorageProvider));
 });
 
+/// Stockage local des séances sportives par utilisateur.
+final activityStorageProvider = Provider<ActivityStorage>((ref) {
+  return KeyValueActivityStorage(ref.watch(keyValueStorageProvider));
+});
+
 /// Registre extensible des disciplines sportives.
 final sportRegistryProvider = Provider<SportRegistry>((ref) {
   return SportRegistry();
+});
+
+/// Configuration paramétrable des règles du moteur XP.
+final xpRulesConfigProvider = Provider<XpRulesConfig>((ref) {
+  return const XpRulesConfig();
+});
+
+/// Moteur de calcul XP centralisé et indépendant de l'interface.
+final xpEngineProvider = Provider<XpEngine>((ref) {
+  return XpEngine(rules: ref.watch(xpRulesConfigProvider));
 });
 
 /// Instance Dio configurée avec intercepteurs d'authentification et de logs.

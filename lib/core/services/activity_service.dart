@@ -5,7 +5,7 @@ import 'package:sport_xp/core/network/api_client.dart';
 import 'package:sport_xp/core/network/api_endpoints.dart';
 import 'package:sport_xp/core/network/json_helpers.dart';
 
-/// Contrat du service distant pour les séances sportives multi-sport.
+/// Contrat du service distant ou local pour les séances sportives multi-sport.
 abstract interface class ActivityService {
   Future<Result<PaginatedResponse<ActivitySession>>> fetchActivities({
     int page = 1,
@@ -16,6 +16,8 @@ abstract interface class ActivityService {
   Future<Result<ActivitySession>> fetchActivityById(String id);
 
   Future<Result<ActivitySession>> createActivity(ActivitySession session);
+
+  Future<Result<ActivitySession>> updateActivity(ActivitySession session);
 
   Future<Result<void>> deleteActivity(String id);
 }
@@ -58,6 +60,15 @@ class RemoteActivityService implements ActivityService {
   Future<Result<ActivitySession>> createActivity(ActivitySession session) {
     return _apiClient.post<ActivitySession>(
       ApiEndpoints.activities,
+      data: session.toJson(),
+      decoder: (data) => ActivitySession.fromJson(JsonHelpers.asMap(data)),
+    );
+  }
+
+  @override
+  Future<Result<ActivitySession>> updateActivity(ActivitySession session) {
+    return _apiClient.put<ActivitySession>(
+      ApiEndpoints.activityById(session.id),
       data: session.toJson(),
       decoder: (data) => ActivitySession.fromJson(JsonHelpers.asMap(data)),
     );

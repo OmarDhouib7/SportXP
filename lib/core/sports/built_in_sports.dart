@@ -18,21 +18,16 @@ abstract final class BuiltInSports {
         unit: SportMetricUnit.kilometers,
         isPrimary: true,
       ),
-      SportMetricDefinition(
-        id: 'elevation_m',
-        label: 'Dénivelé',
-        unit: SportMetricUnit.meters,
-      ),
     ],
     xpConfig: SportXpConfig(
-      baseXpPerMinute: 2.2,
+      baseXpPerMinute: 2.1,
       dailyHealthyCapXp: 200,
     ),
   );
 
   static const SportDefinition cycling = SportDefinition(
     id: 'cycling',
-    name: 'Cyclisme',
+    name: 'Vélo',
     category: SportCategory.endurance,
     icon: Icons.directions_bike_rounded,
     accentColor: AppColors.sportCycling,
@@ -43,14 +38,9 @@ abstract final class BuiltInSports {
         unit: SportMetricUnit.kilometers,
         isPrimary: true,
       ),
-      SportMetricDefinition(
-        id: 'elevation_m',
-        label: 'Dénivelé',
-        unit: SportMetricUnit.meters,
-      ),
     ],
     xpConfig: SportXpConfig(
-      baseXpPerMinute: 1.8,
+      baseXpPerMinute: 1.85,
       dailyHealthyCapXp: 200,
     ),
   );
@@ -61,22 +51,30 @@ abstract final class BuiltInSports {
     category: SportCategory.strength,
     icon: Icons.fitness_center_rounded,
     accentColor: AppColors.sportStrength,
+    supportsStructuredExercises: true,
     metrics: <SportMetricDefinition>[
+      SportMetricDefinition(
+        id: 'sets',
+        label: 'Séries totales',
+        unit: SportMetricUnit.sets,
+        isPrimary: true,
+        allowsDecimal: false,
+      ),
+      SportMetricDefinition(
+        id: 'repetitions',
+        label: 'Répétitions totales',
+        unit: SportMetricUnit.repetitions,
+        allowsDecimal: false,
+      ),
       SportMetricDefinition(
         id: 'volume_kg',
         label: 'Volume total',
         unit: SportMetricUnit.kilograms,
-        isPrimary: true,
-      ),
-      SportMetricDefinition(
-        id: 'sets',
-        label: 'Séries',
-        unit: SportMetricUnit.sets,
       ),
     ],
     xpConfig: SportXpConfig(
       baseXpPerMinute: 2.0,
-      dailyHealthyCapXp: 180,
+      dailyHealthyCapXp: 190,
     ),
   );
 
@@ -92,47 +90,49 @@ abstract final class BuiltInSports {
         label: 'Distance',
         unit: SportMetricUnit.meters,
         isPrimary: true,
+        allowsDecimal: false,
       ),
     ],
     xpConfig: SportXpConfig(
-      baseXpPerMinute: 2.3,
+      baseXpPerMinute: 2.2,
       dailyHealthyCapXp: 190,
     ),
   );
 
   static const SportDefinition mobility = SportDefinition(
     id: 'mobility',
-    name: 'Mobilité & Yoga',
+    name: 'Yoga & Mobilité',
     category: SportCategory.mobility,
     icon: Icons.self_improvement_rounded,
     accentColor: AppColors.sportMobility,
-    metrics: <SportMetricDefinition>[
-      SportMetricDefinition(
-        id: 'focus_minutes',
-        label: 'Durée active',
-        unit: SportMetricUnit.minutes,
-        isPrimary: true,
-      ),
+    sessionTypeOptions: <String>[
+      'Vinyasa',
+      'Hatha',
+      'Mobilité articulaire',
+      'Récupération active',
+      'Yin & Étirements',
     ],
+    metrics: <SportMetricDefinition>[],
     xpConfig: SportXpConfig(
-      baseXpPerMinute: 1.7,
-      dailyHealthyCapXp: 140,
+      baseXpPerMinute: 1.8,
+      dailyHealthyCapXp: 160,
       consistencyMultiplier: 1.25,
+      isRecoveryFriendly: true,
     ),
   );
 
   static const SportDefinition other = SportDefinition(
     id: 'other',
-    name: 'Autres sports',
+    name: 'Autre activité',
     category: SportCategory.outdoor,
     icon: Icons.sports_rounded,
     accentColor: AppColors.streakAmber,
+    allowsCustomSportName: true,
     metrics: <SportMetricDefinition>[
       SportMetricDefinition(
-        id: 'duration_minutes',
-        label: 'Durée active',
-        unit: SportMetricUnit.minutes,
-        isPrimary: true,
+        id: 'distance_km',
+        label: 'Distance (optionnelle)',
+        unit: SportMetricUnit.kilometers,
       ),
     ],
     xpConfig: SportXpConfig(

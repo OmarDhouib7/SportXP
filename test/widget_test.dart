@@ -106,14 +106,12 @@ void main() {
 
       await tester.tap(find.text('Séances'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Disciplines prêtes pour la saisie de séances'),
-        findsOneWidget,
-      );
+      expect(find.text('Historique des séances'), findsOneWidget);
+      expect(find.text('Aucune séance enregistrée'), findsOneWidget);
 
       await tester.tap(find.text('XP'));
       await tester.pumpAndSettle();
-      expect(find.text('Module Progression prêt'), findsOneWidget);
+      expect(find.text('Votre progression commence ici'), findsOneWidget);
 
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();
@@ -183,4 +181,84 @@ void main() {
     );
     expect(find.text('Items: 2'), findsOneWidget);
   });
+
+  testWidgets(
+    'Authenticated user can add a running activity, view details, and see XP progress',
+    (tester) async {
+      final storage = InMemoryKeyValueStorage();
+      final tokenStorage = KeyValueTokenStorage(storage);
+      final userStorage = KeyValueUserStorage(storage);
+
+      await tokenStorage.saveTokens(
+        AuthTokens(
+          accessToken: 'test_access',
+          refreshToken: 'test_refresh',
+          expiresAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+        ),
+      );
+      await userStorage.saveActiveUserId('usr-1');
+      await userStorage.saveActiveProfile(
+        UserProfile(
+          id: 'usr-1',
+          firstName: 'Alex',
+          lastName: 'Martin',
+          displayName: 'Alex Martin',
+          email: 'alex@sportxp.app',
+          preferredSportIds: const <String>['running', 'mobility'],
+          goals: const <SportGoalType>[SportGoalType.regularity],
+          sportLevel: SportLevel.intermediate,
+          onboardingCompleted: true,
+          createdAt: DateTime.utc(2026, 12, 6),
+        ),
+      );
+
+      final localAuth = LocalAuthService(
+        storage,
+        userStorage,
+        simulatedDelay: Duration.zero,
+      );
+      final localUser = LocalUserService(
+        userStorage,
+        localAuthService: localAuth,
+        simulatedDelay: Duration.zero,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            keyValueStorageProvider.overrideWithValue(storage),
+            localAuthServiceProvider.overrideWithValue(localAuth),
+            authServiceProvider.overrideWithValue(localAuth),
+            userServiceProvider.overrideWithValue(localUser),
+          ],
+          child: const SportXpApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ajouter une séance'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nouvelle séance'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Ex: 5.5'),
+        '8.5',
+      );
+      await tester.pump();
+
+      final saveButton = find.text('Enregistrer la séance');
+      await tester.ensureVisible(saveButton);
+      await tester.pumpAndSettle();
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dernières séances'), findsOneWidget);
+      expect(find.text('8.5 km'), findsOneWidget);
+
+      await tester.tap(find.text('XP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Progression sur 7 jours'), findsOneWidget);
+      expect(find.text('XP par activité'), findsOneWidget);
+    },
+  );
 }
